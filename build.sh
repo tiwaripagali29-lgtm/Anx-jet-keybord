@@ -15,8 +15,8 @@ cat > "$APP_DIR/AndroidManifest.xml" << 'EOF'
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.anx.jetkeyboard"
-    android:versionCode="2"
-    android:versionName="2.0 PRO">
+    android:versionCode="3"
+    android:versionName="3.0 ULTRA GLOW">
 
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -54,7 +54,7 @@ cat > "$APP_DIR/res/xml/method.xml" << 'EOF'
 <input-method xmlns:android="http://schemas.android.com/apk/res/android"
     android:settingsActivity="com.anx.jetkeyboard.MainActivity">
     <subtype
-        android:label="ANX JET PRO (Ultra Fast)"
+        android:label="ANX JET v3.0 (Neon Glow)"
         android:imeSubtypeLocale="en_US"
         android:imeSubtypeMode="keyboard" />
 </input-method>
@@ -93,7 +93,7 @@ import java.util.List;
 
 public class MainActivity extends Activity {
 
-    private static final String PREFS = "AnxJetPrefsV2";
+    private static final String PREFS = "AnxJetPrefsV3";
     private static final String KEY_WORDS = "saved_words";
     public static final String KEY_VIB = "vibrate_on";
     private List<String> wordsList;
@@ -128,13 +128,13 @@ public class MainActivity extends Activity {
         prefs.edit().putString(KEY_WORDS, new JSONArray(list).toString()).apply();
     }
 
-    private GradientDrawable roundBg(String startColor, String endColor, float radius, String strokeColor, int strokeW) {
+    private GradientDrawable roundGrad(String c1, String c2, float r, String stroke, int sw) {
         GradientDrawable gd = new GradientDrawable(
-            GradientDrawable.Orientation.LEFT_RIGHT,
-            new int[]{Color.parseColor(startColor), Color.parseColor(endColor)}
+            GradientDrawable.Orientation.TL_BR,
+            new int[]{Color.parseColor(c1), Color.parseColor(c2)}
         );
-        gd.setCornerRadius(radius);
-        if (strokeColor != null) gd.setStroke(strokeW, Color.parseColor(strokeColor));
+        gd.setCornerRadius(r);
+        if (stroke != null) gd.setStroke(sw, Color.parseColor(stroke));
         return gd;
     }
 
@@ -144,53 +144,54 @@ public class MainActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.parseColor("#070A12"));
+        root.setBackground(roundGrad("#04060D", "#0B1021", 0f, null, 0));
         root.setPadding(36, 56, 36, 32);
 
-        // Header Card
+        // Glowing Header Card
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.VERTICAL);
-        header.setPadding(36, 32, 36, 32);
-        header.setBackground(roundBg("#0F172A", "#1E1B4B", 36f, "#00F0FF", 2));
+        header.setPadding(38, 36, 38, 36);
+        header.setBackground(roundGrad("#0B132B", "#1C0B36", 38f, "#00F0FF", 3));
         root.addView(header);
 
         TextView title = new TextView(this);
         title.setText("⚡ ANX JET KEYBOARD");
-        title.setTextColor(Color.parseColor("#00F0FF"));
+        title.setTextColor(Color.parseColor("#E0F2FE"));
         title.setTextSize(24);
         title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setShadowLayer(18f, 0f, 0f, Color.parseColor("#00F0FF"));
         header.addView(title);
 
         TextView sub = new TextView(this);
-        sub.setText("v2.0 PRO • Instant Touch • Haptic • Neon UI");
-        sub.setTextColor(Color.parseColor("#94A3B8"));
+        sub.setText("v3.0 ULTRA GLOW • 3D Neon Keys • Zero Lag");
+        sub.setTextColor(Color.parseColor("#38BDF8"));
         sub.setTextSize(13);
         sub.setPadding(0, 8, 0, 0);
+        sub.setShadowLayer(10f, 0f, 0f, Color.parseColor("#00F0FF"));
         header.addView(sub);
 
-        // Enable Button
         Button btnEnable = new Button(this);
         btnEnable.setText("1. ENABLE KEYBOARD (SETTINGS)");
-        btnEnable.setTextColor(Color.parseColor("#04111D"));
+        btnEnable.setTextColor(Color.parseColor("#030712"));
         btnEnable.setTypeface(Typeface.DEFAULT_BOLD);
         btnEnable.setTextSize(14);
-        btnEnable.setBackground(roundBg("#00F0FF", "#38BDF8", 28f, null, 0));
+        btnEnable.setBackground(roundGrad("#00F0FF", "#38BDF8", 30f, "#FFFFFF", 2));
         LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, 130);
+            ViewGroup.LayoutParams.MATCH_PARENT, 134);
         bLp.setMargins(0, 28, 0, 14);
         btnEnable.setLayoutParams(bLp);
         btnEnable.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)));
         root.addView(btnEnable);
 
-        // Activate Button
         Button btnSelect = new Button(this);
-        btnSelect.setText("2. ACTIVATE ANX JET PRO");
+        btnSelect.setText("2. ACTIVATE ANX JET GLOW");
         btnSelect.setTextColor(Color.WHITE);
         btnSelect.setTypeface(Typeface.DEFAULT_BOLD);
         btnSelect.setTextSize(14);
-        btnSelect.setBackground(roundBg("#EC4899", "#8B5CF6", 28f, null, 0));
+        btnSelect.setShadowLayer(10f, 0f, 0f, Color.parseColor("#FFFFFF"));
+        btnSelect.setBackground(roundGrad("#FF007F", "#8B5CF6", 30f, "#F472B6", 2));
         LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, 130);
+            ViewGroup.LayoutParams.MATCH_PARENT, 134);
         sLp.setMargins(0, 0, 0, 18);
         btnSelect.setLayoutParams(sLp);
         btnSelect.setOnClickListener(v -> {
@@ -199,19 +200,17 @@ public class MainActivity extends Activity {
         });
         root.addView(btnSelect);
 
-        // Vibration Toggle
         SharedPreferences prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         Switch swVib = new Switch(this);
         swVib.setText("  Key Press Haptic Vibration");
         swVib.setTextColor(Color.parseColor("#E2E8F0"));
         swVib.setTextSize(14);
         swVib.setChecked(prefs.getBoolean(KEY_VIB, true));
-        swVib.setPadding(16, 16, 16, 16);
-        swVib.setBackground(roundBg("#111827", "#111827", 24f, "#1F2937", 2));
+        swVib.setPadding(22, 18, 22, 18);
+        swVib.setBackground(roundGrad("#0F172A", "#111827", 26f, "#1E293B", 2));
         swVib.setOnCheckedChangeListener((btn, checked) -> prefs.edit().putBoolean(KEY_VIB, checked).apply());
         root.addView(swVib);
 
-        // Add Word Row
         LinearLayout addRow = new LinearLayout(this);
         addRow.setOrientation(LinearLayout.HORIZONTAL);
         addRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -224,7 +223,7 @@ public class MainActivity extends Activity {
         etWord.setHint("Add custom phrase...");
         etWord.setTextColor(Color.WHITE);
         etWord.setHintTextColor(Color.parseColor("#64748B"));
-        etWord.setBackground(roundBg("#0F172A", "#0F172A", 22f, "#334155", 2));
+        etWord.setBackground(roundGrad("#0B1120", "#0F172A", 24f, "#00F0FF", 2));
         etWord.setPadding(28, 22, 28, 22);
         LinearLayout.LayoutParams etLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         etLp.setMargins(0, 0, 14, 0);
@@ -235,7 +234,7 @@ public class MainActivity extends Activity {
         btnAdd.setText("ADD +");
         btnAdd.setTextColor(Color.WHITE);
         btnAdd.setTypeface(Typeface.DEFAULT_BOLD);
-        btnAdd.setBackground(roundBg("#10B981", "#059669", 22f, null, 0));
+        btnAdd.setBackground(roundGrad("#10B981", "#059669", 24f, "#6EE7B7", 2));
         btnAdd.setPadding(36, 0, 36, 0);
         addRow.addView(btnAdd);
         root.addView(addRow);
@@ -249,13 +248,14 @@ public class MainActivity extends Activity {
 
         wordsList = loadWords(this);
         ListView lv = new ListView(this);
-        lv.setBackground(roundBg("#0F172A", "#0F172A", 26f, "#1E293B", 2));
+        lv.setBackground(roundGrad("#0A0F1E", "#0F172A", 28f, "#1E293B", 2));
         lv.setDividerHeight(1);
         adapter = new ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, wordsList) {
             @Override
             public View getView(int position, View convertView, ViewGroup parent) {
                 TextView tv = (TextView) super.getView(position, convertView, parent);
-                tv.setTextColor(Color.parseColor("#E2E8F0"));
+                tv.setTextColor(Color.parseColor("#7DD3FC"));
+                tv.setShadowLayer(6f, 0f, 0f, Color.parseColor("#00F0FF"));
                 tv.setTextSize(14);
                 tv.setPadding(28, 24, 28, 24);
                 return tv;
@@ -276,7 +276,6 @@ public class MainActivity extends Activity {
             }
         });
 
-        // Edit on Tap
         lv.setOnItemClickListener((parent, view, pos, id) -> {
             String oldVal = wordsList.get(pos);
             EditText input = new EditText(this);
@@ -296,7 +295,6 @@ public class MainActivity extends Activity {
                 .show();
         });
 
-        // Delete on Long Press
         lv.setOnItemLongClickListener((parent, view, pos, id) -> {
             String removed = wordsList.remove(pos);
             saveWords(this, wordsList);
@@ -310,7 +308,7 @@ public class MainActivity extends Activity {
 }
 EOF
 
-echo "[4/6] Creating AnxJetIME.java (Zero-Lag Pro Engine)..."
+echo "[4/6] Creating AnxJetIME.java (v3.0 Glowing Text + 3D Neon Graphics)..."
 cat > "$APP_DIR/src/$PKG/AnxJetIME.java" << 'EOF'
 package com.anx.jetkeyboard;
 
@@ -346,11 +344,13 @@ public class AnxJetIME extends InputMethodService {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Runnable deleteRunnable;
 
-    private GradientDrawable keyBg(String fill, String stroke, float radius) {
-        GradientDrawable gd = new GradientDrawable();
-        gd.setColor(Color.parseColor(fill));
+    private GradientDrawable key3D(String topColor, String bottomColor, String stroke, float radius, int sw) {
+        GradientDrawable gd = new GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{Color.parseColor(topColor), Color.parseColor(bottomColor)}
+        );
         gd.setCornerRadius(radius);
-        if (stroke != null) gd.setStroke(2, Color.parseColor(stroke));
+        if (stroke != null) gd.setStroke(sw, Color.parseColor(stroke));
         return gd;
     }
 
@@ -366,10 +366,15 @@ public class AnxJetIME extends InputMethodService {
         } catch (Exception ignored) {}
     }
 
+    private void animatePress(View v, boolean down) {
+        float s = down ? 0.90f : 1.0f;
+        v.animate().scaleX(s).scaleY(s).setDuration(45).start();
+    }
+
     @Override
     public View onCreateInputView() {
         vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
-        prefs = getSharedPreferences("AnxJetPrefsV2", Context.MODE_PRIVATE);
+        prefs = getSharedPreferences("AnxJetPrefsV3", Context.MODE_PRIVATE);
         return buildKeyboard();
     }
 
@@ -377,10 +382,25 @@ public class AnxJetIME extends InputMethodService {
         letterKeys.clear();
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.parseColor("#070A12"));
-        root.setPadding(8, 12, 8, 18);
+        root.setBackground(new GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{Color.parseColor("#04060D"), Color.parseColor("#090C1C")}
+        ));
+        root.setPadding(8, 0, 8, 18);
 
-        // Quick Text Neon Chip Bar
+        // RGB Glowing Top Accent Strip
+        View strip = new View(this);
+        strip.setBackground(new GradientDrawable(
+            GradientDrawable.Orientation.LEFT_RIGHT,
+            new int[]{Color.parseColor("#00F0FF"), Color.parseColor("#8B5CF6"), Color.parseColor("#FF007F")}
+        ));
+        LinearLayout.LayoutParams stripLp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 6);
+        stripLp.setMargins(0, 0, 0, 10);
+        strip.setLayoutParams(stripLp);
+        root.addView(strip);
+
+        // Quick Text Neon Glowing Chip Bar
         HorizontalScrollView hsv = new HorizontalScrollView(this);
         hsv.setHorizontalScrollBarEnabled(false);
         LinearLayout quickBar = new LinearLayout(this);
@@ -391,25 +411,28 @@ public class AnxJetIME extends InputMethodService {
             chip.setText(w);
             chip.setTextSize(12);
             chip.setTypeface(Typeface.DEFAULT_BOLD);
-            chip.setTextColor(Color.parseColor("#00F0FF"));
-            chip.setBackground(keyBg("#0F172A", "#00F0FF", 28f));
+            chip.setTextColor(Color.parseColor("#E0F2FE"));
+            chip.setShadowLayer(12f, 0f, 0f, Color.parseColor("#00F0FF"));
+            chip.setBackground(key3D("#0F1D3A", "#080E1E", "#00F0FF", 28f, 2));
             chip.setGravity(Gravity.CENTER);
             chip.setPadding(24, 12, 24, 12);
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, 82);
-            cp.setMargins(6, 4, 6, 10);
+            cp.setMargins(6, 2, 6, 10);
             chip.setLayoutParams(cp);
             chip.setOnTouchListener((v, e) -> {
                 if (e.getAction() == MotionEvent.ACTION_DOWN) {
                     tick();
-                    v.setBackground(keyBg("#00F0FF", "#FFFFFF", 28f));
-                    ((TextView) v).setTextColor(Color.BLACK);
+                    animatePress(v, true);
+                    v.setBackground(key3D("#00F0FF", "#38BDF8", "#FFFFFF", 28f, 3));
+                    ((TextView) v).setTextColor(Color.parseColor("#030712"));
                     InputConnection ic = getCurrentInputConnection();
                     if (ic != null) ic.commitText((isCaps ? w.toUpperCase() : w.toLowerCase()) + " ", 1);
                     return true;
                 } else if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) {
-                    v.setBackground(keyBg("#0F172A", "#00F0FF", 28f));
-                    ((TextView) v).setTextColor(Color.parseColor("#00F0FF"));
+                    animatePress(v, false);
+                    v.setBackground(key3D("#0F1D3A", "#080E1E", "#00F0FF", 28f, 2));
+                    ((TextView) v).setTextColor(Color.parseColor("#E0F2FE"));
                     return true;
                 }
                 return false;
@@ -419,16 +442,16 @@ public class AnxJetIME extends InputMethodService {
         hsv.addView(quickBar);
         root.addView(hsv);
 
-        // Number Row / Symbol Row
+        // Number / Symbol Row with Neon Glow Text
         String numRow = isSym ? "!@#$%^&*()" : "1234567890";
-        root.addView(makeRow(numRow, 98, "#0E1628", "#94A3B8", 15));
+        root.addView(makeRow(numRow, 98, "#101A33", "#090F1E", "#7DD3FC", "#00F0FF", 15, "#1E3A5F"));
 
         // Main Keyboard Rows
         String[] rows = isSym
             ? new String[]{"~`|\\{}[]<>", "-_=+:;\"'", ".,?/₹€"}
             : new String[]{"QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"};
         for (String r : rows) {
-            root.addView(makeRow(r, 124, "#151E32", "#F8FAFC", 18));
+            root.addView(makeRow(r, 126, "#1A2544", "#0C1224", "#FFFFFF", "#00F0FF", 19, "#2A3F6E"));
         }
 
         // Bottom Action Row
@@ -436,7 +459,7 @@ public class AnxJetIME extends InputMethodService {
         bottom.setOrientation(LinearLayout.HORIZONTAL);
         bottom.setGravity(Gravity.CENTER);
 
-        TextView symBtn = makeKey(isSym ? "ABC" : "?123", 1.3f, 124, "#1E293B", "#38BDF8", 14, "#334155");
+        TextView symBtn = makeKey(isSym ? "ABC" : "?123", 1.3f, 126, "#1E1B4B", "#0F172A", "#E9D5FF", "#A855F7", 14, "#7C3AED");
         symBtn.setOnTouchListener((v, e) -> {
             if (e.getAction() == MotionEvent.ACTION_DOWN) {
                 tick();
@@ -448,14 +471,23 @@ public class AnxJetIME extends InputMethodService {
         });
         bottom.addView(symBtn);
 
-        capsBtn = makeKey(isCaps ? "CAPS" : "caps", 1.25f, 124, isCaps ? "#00F0FF" : "#1E293B", isCaps ? "#04111D" : "#FFFFFF", 13, "#00F0FF");
+        capsBtn = makeKey(
+            isCaps ? "CAPS" : "caps",
+            1.25f, 126,
+            isCaps ? "#00F0FF" : "#1A2544",
+            isCaps ? "#0284C7" : "#0C1224",
+            isCaps ? "#030712" : "#E2E8F0",
+            isCaps ? "#FFFFFF" : "#00F0FF",
+            13, "#00F0FF"
+        );
         capsBtn.setOnTouchListener((v, e) -> {
             if (e.getAction() == MotionEvent.ACTION_DOWN) {
                 tick();
                 isCaps = !isCaps;
                 capsBtn.setText(isCaps ? "CAPS" : "caps");
-                capsBtn.setBackground(keyBg(isCaps ? "#00F0FF" : "#1E293B", "#00F0FF", 18f));
-                capsBtn.setTextColor(Color.parseColor(isCaps ? "#04111D" : "#FFFFFF"));
+                capsBtn.setBackground(key3D(isCaps ? "#00F0FF" : "#1A2544", isCaps ? "#0284C7" : "#0C1224", "#00F0FF", 20f, 2));
+                capsBtn.setTextColor(Color.parseColor(isCaps ? "#030712" : "#E2E8F0"));
+                capsBtn.setShadowLayer(14f, 0f, 0f, Color.parseColor(isCaps ? "#FFFFFF" : "#00F0FF"));
                 for (TextView lk : letterKeys) {
                     String t = lk.getText().toString();
                     lk.setText(isCaps ? t.toUpperCase() : t.toLowerCase());
@@ -466,24 +498,25 @@ public class AnxJetIME extends InputMethodService {
         });
         bottom.addView(capsBtn);
 
-        TextView space = makeKey("ANX JET", 2.9f, 124, "#0F172A", "#00F0FF", 13, "#1E293B");
+        TextView space = makeKey("⚡ ANX JET ⚡", 2.9f, 126, "#0F1D3A", "#070D1D", "#E0F2FE", "#00F0FF", 13, "#00F0FF");
         space.setOnTouchListener((v, e) -> {
             if (e.getAction() == MotionEvent.ACTION_DOWN) {
                 tick();
-                v.setBackground(keyBg("#00F0FF", "#FFFFFF", 18f));
+                animatePress(v, true);
+                v.setBackground(key3D("#00F0FF", "#8B5CF6", "#FFFFFF", 20f, 3));
                 InputConnection ic = getCurrentInputConnection();
                 if (ic != null) ic.commitText(" ", 1);
                 return true;
             } else if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) {
-                v.setBackground(keyBg("#0F172A", "#1E293B", 18f));
+                animatePress(v, false);
+                v.setBackground(key3D("#0F1D3A", "#070D1D", "#00F0FF", 20f, 2));
                 return true;
             }
             return false;
         });
         bottom.addView(space);
 
-        // Hold-to-Delete Superfast Backspace
-        TextView del = makeKey("⌫", 1.3f, 124, "#BE123C", "#FFFFFF", 18, "#FB7185");
+        TextView del = makeKey("⌫", 1.3f, 126, "#BE123C", "#881337", "#FFE4E6", "#FF007F", 18, "#FB7185");
         deleteRunnable = new Runnable() {
             @Override
             public void run() {
@@ -495,13 +528,15 @@ public class AnxJetIME extends InputMethodService {
         del.setOnTouchListener((v, e) -> {
             if (e.getAction() == MotionEvent.ACTION_DOWN) {
                 tick();
-                v.setBackground(keyBg("#FF007F", "#FFFFFF", 18f));
+                animatePress(v, true);
+                v.setBackground(key3D("#FF007F", "#F43F5E", "#FFFFFF", 20f, 3));
                 InputConnection ic = getCurrentInputConnection();
                 if (ic != null) ic.deleteSurroundingText(1, 0);
                 handler.postDelayed(deleteRunnable, 280);
                 return true;
             } else if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) {
-                v.setBackground(keyBg("#BE123C", "#FB7185", 18f));
+                animatePress(v, false);
+                v.setBackground(key3D("#BE123C", "#881337", "#FB7185", 20f, 2));
                 handler.removeCallbacks(deleteRunnable);
                 return true;
             }
@@ -509,16 +544,18 @@ public class AnxJetIME extends InputMethodService {
         });
         bottom.addView(del);
 
-        TextView enter = makeKey("↵", 1.25f, 124, "#059669", "#FFFFFF", 20, "#34D399");
+        TextView enter = makeKey("↵", 1.25f, 126, "#059669", "#065F46", "#D1FAE5", "#34D399", 20, "#34D399");
         enter.setOnTouchListener((v, e) -> {
             if (e.getAction() == MotionEvent.ACTION_DOWN) {
                 tick();
-                v.setBackground(keyBg("#10B981", "#FFFFFF", 18f));
+                animatePress(v, true);
+                v.setBackground(key3D("#10B981", "#34D399", "#FFFFFF", 20f, 3));
                 InputConnection ic = getCurrentInputConnection();
                 if (ic != null) ic.commitText("\n", 1);
                 return true;
             } else if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) {
-                v.setBackground(keyBg("#059669", "#34D399", 18f));
+                animatePress(v, false);
+                v.setBackground(key3D("#059669", "#065F46", "#34D399", 20f, 2));
                 return true;
             }
             return false;
@@ -529,20 +566,22 @@ public class AnxJetIME extends InputMethodService {
         return root;
     }
 
-    private LinearLayout makeRow(String chars, int h, String bg, String fg, int textSize) {
+    private LinearLayout makeRow(String chars, int h, String cTop, String cBot, String fg, String glow, int textSize, String stroke) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER);
         for (char c : chars.toCharArray()) {
             String raw = String.valueOf(c);
             String label = (Character.isLetter(c) && !isCaps) ? raw.toLowerCase() : raw.toUpperCase();
-            TextView k = makeKey(label, 1f, h, bg, fg, textSize, "#263554");
+            TextView k = makeKey(label, 1f, h, cTop, cBot, fg, glow, textSize, stroke);
             if (Character.isLetter(c)) letterKeys.add(k);
             k.setOnTouchListener((v, e) -> {
                 if (e.getAction() == MotionEvent.ACTION_DOWN) {
                     tick();
-                    v.setBackground(keyBg("#00F0FF", "#FFFFFF", 18f));
-                    ((TextView) v).setTextColor(Color.parseColor("#04111D"));
+                    animatePress(v, true);
+                    v.setBackground(key3D("#00F0FF", "#8B5CF6", "#FFFFFF", 20f, 3));
+                    ((TextView) v).setTextColor(Color.parseColor("#030712"));
+                    ((TextView) v).setShadowLayer(16f, 0f, 0f, Color.parseColor("#FFFFFF"));
                     InputConnection ic = getCurrentInputConnection();
                     if (ic != null) {
                         String out = (Character.isLetter(c) && isCaps) ? raw.toUpperCase() : raw.toLowerCase();
@@ -550,8 +589,10 @@ public class AnxJetIME extends InputMethodService {
                     }
                     return true;
                 } else if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) {
-                    v.setBackground(keyBg(bg, "#263554", 18f));
+                    animatePress(v, false);
+                    v.setBackground(key3D(cTop, cBot, stroke, 20f, 2));
                     ((TextView) v).setTextColor(Color.parseColor(fg));
+                    ((TextView) v).setShadowLayer(14f, 0f, 0f, Color.parseColor(glow));
                     return true;
                 }
                 return false;
@@ -561,14 +602,16 @@ public class AnxJetIME extends InputMethodService {
         return row;
     }
 
-    private TextView makeKey(String label, float weight, int height, String bg, String fg, int textSize, String stroke) {
+    private TextView makeKey(String label, float weight, int height, String cTop, String cBot, String fg, String glow, int textSize, String stroke) {
         TextView tv = new TextView(this);
         tv.setText(label);
         tv.setTextSize(textSize);
         tv.setTypeface(Typeface.DEFAULT_BOLD);
         tv.setTextColor(Color.parseColor(fg));
-        tv.setBackground(keyBg(bg, stroke, 18f));
+        tv.setShadowLayer(14f, 0f, 0f, Color.parseColor(glow));
+        tv.setBackground(key3D(cTop, cBot, stroke, 20f, 2));
         tv.setGravity(Gravity.CENTER);
+        tv.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, height, weight);
         lp.setMargins(4, 5, 4, 5);
         tv.setLayoutParams(lp);
