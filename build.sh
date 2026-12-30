@@ -1,4 +1,3 @@
-
 #!/bin/bash
 set -e
 
@@ -83,6 +82,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.*;
@@ -251,9 +251,9 @@ public class MainActivity extends Activity {
         ListView lv = new ListView(this);
         lv.setBackground(roundBg("#0F172A", "#0F172A", 26f, "#1E293B", 2));
         lv.setDividerHeight(1);
-        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, wordsList) {
+        adapter = new ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, wordsList) {
             @Override
-            public android.view.View getView(int position, android.view.View convertView, ViewGroup parent) {
+            public View getView(int position, View convertView, ViewGroup parent) {
                 TextView tv = (TextView) super.getView(position, convertView, parent);
                 tv.setTextColor(Color.parseColor("#E2E8F0"));
                 tv.setTextSize(14);
