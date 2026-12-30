@@ -1,0 +1,32 @@
+name: Build ANX JET KEYBOARD
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Build APK
+        run: |
+          SDK="$ANDROID_HOME/build-tools"
+          BT=$(ls "$SDK" | sort -V | tail -n 1)
+          PLATFORM=$(ls "$ANDROID_HOME/platforms" | sort -V | tail -n 1)
+          export PATH="$SDK/$BT:$PATH"
+
+          mkdir -p anx-jet
+          cp "$ANDROID_HOME/platforms/$PLATFORM/android.jar" anx-jet/android.jar
+          sed -i "s|\$HOME/anx-jet|\$PWD/anx-jet|g" build.sh
+          bash build.sh
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ANX-JET-KEYBOARD
+          path: anx-jet/ANX-JET-KEYBOARD.apk
